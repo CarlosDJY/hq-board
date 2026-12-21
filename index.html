@@ -84,6 +84,26 @@
   .gh { display:inline-block; margin-top:12px; font-size:14px; color:var(--blue); }
   .empty { color:var(--soft); font-size:15px; }
   .hidden { display:none !important; }
+  .rules { display:none; }
+  @media (min-width: 900px) {
+    body { display:grid; grid-template-columns:minmax(340px, 34%) 1fr; min-height:100vh; }
+    header { position:sticky; top:0; height:100vh; padding:64px 44px; display:flex; flex-direction:column; }
+    header .wrap { max-width:none; margin:0; }
+    h1 { font-size:34px; margin-top:22px; }
+    .sub { font-size:16px; }
+    .steps { margin-top:24px; }
+    .rules { display:block; list-style:none; padding:0; margin:40px 0 0; border-top:1px solid rgba(255,255,255,.12); }
+    .rules li { padding:16px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:14px; line-height:1.6; color:var(--head-soft); }
+    .rules b { display:block; color:var(--head-ink); font-size:15px; margin-bottom:2px; }
+    main { margin:0; padding:64px 56px 64px; max-width:780px; width:100%; }
+    .card { padding:32px 32px 28px; }
+    textarea { min-height:160px; }
+    .submitbar { position:static; padding:0; margin-top:26px; background:none; }
+    .submitbar .wrap { max-width:none; justify-content:flex-end; }
+    .primary { flex:none; min-width:220px; }
+    .side { display:flex; gap:12px; }
+    .ghost { width:auto; padding:12px 22px; display:inline-block; }
+  }
 </style>
 </head>
 <body>
@@ -93,6 +113,12 @@
     <h1>有什么要我做的？</h1>
     <p class="sub">写下要做的事或想问的问题，AI 巡检会接单并在单子下回复。</p>
     <div class="steps"><span class="step"><b>1</b>填写</span><span class="step" id="step2"><b>2</b>GitHub 确认提交</span><span class="step"><b>3</b>整点后收到回复</span></div>
+    <ul class="rules">
+      <li><b>谁能投</b>只有受邀的看板成员</li>
+      <li><b>多久回复</b>悉尼时间 8:08–23:08 每小时巡检一次，每张单都会回复</li>
+      <li><b>会先问主人的事</b>对外发送、不可撤销、要花钱的事，先等主人点头</li>
+      <li><b>别写进来</b>密码、密钥、银行卡号</li>
+    </ul>
   </div>
 </header>
 
@@ -125,6 +151,7 @@
       <p class="msg" id="formMsg" role="status"></p>
       <p class="draft" id="draftNote"></p>
     </form>
+    <div class="submitbar"><div class="wrap"><button class="primary" id="submit" type="submit" form="f">去 GitHub 提交</button></div></div>
   </div>
 
   <div id="loginBox" class="side hidden">
@@ -143,7 +170,6 @@
   <p class="note" id="footNote">只有看板成员能投单。点提交会跳到 GitHub，内容已填好，确认后点“Create”。如果显示“404 / 找不到页面”，说明你还没登录 GitHub，或不在成员名单里。</p>
 </main>
 
-<div class="submitbar"><div class="wrap"><button class="primary" id="submit" type="submit" form="f">去 GitHub 提交</button></div></div>
 
 <script>
 (() => {
