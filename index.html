@@ -235,7 +235,8 @@
             <li><b>会先问主人的事</b>对外发送、不可撤销、要花钱的事，先等主人点头。</li>
             <li><b>别写进来</b>密码、密钥、银行卡号。</li>
           </ul>
-          <a class="ghost" id="mineLink" href="https://github.com/CarlosDJY/headoffice-board/issues?q=is%3Aissue%20author%3A%40me%20sort%3Aupdated-desc">查看我投过的单</a>
+          <button class="ghost" id="mineBtn" type="button" style="width:100%">登录后在这里查看我投过的单</button>
+          <p class="msg" id="mineMsg"></p>
           <p class="hint" style="margin:12px 2px 0; line-height:1.6">没登录时，点提交会跳到 GitHub，内容已填好，确认后点“Create”。看到 404 说明还没登录 GitHub 或不在成员名单里。</p>
         </div>
       </div>
@@ -550,6 +551,12 @@
       if (!getAuth()) { $("userBox").classList.add("hidden"); showLogin(); }
     }
   }
+  $("mineBtn").addEventListener("click", () => {
+    if (AUTH) { location.href = AUTH.replace(/\/$/, "") + "/login"; return; }
+    const m = $("mineMsg"); m.replaceChildren(document.createTextNode("网页内登录还在配置中，配好后点这里登录，就能直接在本页看到自己的单和回复。现在暂时只能 "));
+    const a = el("a", "", "到 GitHub 上查看"); a.href = "https://github.com/" + REPO + "/issues?q=is%3Aissue%20author%3A%40me%20sort%3Aupdated-desc"; a.target = "_blank"; a.rel = "noopener";
+    m.append(a, document.createTextNode("。"));
+  });
   $("logout").addEventListener("click", () => { localStorage.removeItem(KEY); location.reload(); });
 
   loadDraft();
