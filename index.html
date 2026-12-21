@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeadOffice 投单</title>
+<style>
+  :root { --ink:#1B2433; --soft:#4A5568; --bg:#F7F6F2; --card:#FFFFFF; --line:#E2DED3; --accent:#C4561F; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:32px 20px 48px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  .sub { color:var(--soft); margin:0 0 24px; font-size:15px; line-height:1.6; }
+  form { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  label { display:block; font-weight:600; margin:16px 0 6px; font-size:15px; }
+  label:first-child { margin-top:0; }
+  .hint { font-weight:400; color:var(--soft); font-size:13px; }
+  input, textarea, select { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1px solid #CBD3DF; border-radius:10px; background:#FBFBF8; color:var(--ink); }
+  textarea { min-height:120px; resize:vertical; }
+  input:focus, textarea:focus, select:focus { outline:2px solid var(--accent); border-color:transparent; }
+  button { margin-top:22px; width:100%; padding:14px; font:inherit; font-size:17px; font-weight:700; color:#FFF8F2; background:var(--accent); border:0; border-radius:12px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .note { margin-top:20px; font-size:14px; color:var(--soft); line-height:1.7; }
+  .err { color:#B23A2A; font-size:14px; margin-top:8px; min-height:1em; }
+  a { color:#2F6FB0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>给 HeadOffice 投一张单</h1>
+  <p class="sub">写下要做的事或想问的问题。提交后会跳到 GitHub，内容已填好，确认后点“Create”就投进看板。每小时会有人（AI 巡检）处理。</p>
+  <form id="f" novalidate>
+    <label for="title">标题 <span class="hint">一句话说清是什么</span></label>
+    <input id="title" maxlength="120" required autocomplete="off">
+    <label for="what">要做什么 / 想问什么</label>
+    <textarea id="what" required placeholder="一张单子只写一件事。不要写密码、密钥。"></textarea>
+    <label for="urgency">急不急</label>
+    <select id="urgency">
+      <option>不急，有空做</option>
+      <option>今天内</option>
+      <option>尽快</option>
+    </select>
+    <label for="context">背景、链接、期望的结果 <span class="hint">可不填</span></label>
+    <textarea id="context" style="min-height:80px"></textarea>
+    <p class="err" id="err" role="alert"></p>
+    <button type="submit">去 GitHub 提交</button>
+  </form>
+  <p class="note">只有看板成员（受邀的 GitHub 账号）能投单。如果跳过去显示“404 / 找不到页面”，说明你还没登录 GitHub，或不在成员名单里。<br>
+  内容太长跳转不了时，请缩短后再试。</p>
+</main>
+<script>
+  const REPO = "CarlosDJY/headoffice-board";
+  const form = document.getElementById("f");
+  const err = document.getElementById("err");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("title").value.trim();
+    const what = document.getElementById("what").value.trim();
+    if (!title || !what) { err.textContent = "标题和“要做什么”都要填。"; return; }
+    const p = new URLSearchParams({
+      template: "task.yml",
+      title: title,
+      what: what,
+      urgency: document.getElementById("urgency").value,
+      context: document.getElementById("context").value.trim()
+    });
+    const url = "https://github.com/" + REPO + "/issues/new?" + p.toString();
+    if (url.length > 7500) { err.textContent = "内容太长，请缩短后再提交。"; return; }
+    err.textContent = "";
+    window.location.href = url;
+  });
+</script>
+</body>
+</html>
