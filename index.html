@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HeadOffice 投单</title>
 <style>
-  :root { --ink:#1B2433; --soft:#4A5568; --bg:#F7F6F2; --card:#FFFFFF; --line:#E2DED3; --accent:#C4561F; }
+  :root { --ink:#1B2433; --soft:#4A5568; --bg:#F7F6F2; --card:#FFFFFF; --line:#E2DED3; --accent:#C4561F; --blue:#2F6FB0; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif; }
-  main { max-width:640px; margin:0 auto; padding:32px 20px 48px; }
+  main { max-width:640px; margin:0 auto; padding:28px 20px 48px; }
   h1 { font-size:26px; margin:0 0 6px; }
-  .sub { color:var(--soft); margin:0 0 24px; font-size:15px; line-height:1.6; }
+  h2 { font-size:20px; margin:32px 0 12px; }
+  .sub { color:var(--soft); margin:0 0 20px; font-size:15px; line-height:1.6; }
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:18px; font-size:15px; }
+  .bar b { font-weight:700; }
+  .linkbtn { background:none; border:0; color:var(--blue); font:inherit; font-size:15px; cursor:pointer; padding:0; width:auto; margin:0; }
   form { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
   label { display:block; font-weight:600; margin:16px 0 6px; font-size:15px; }
   label:first-child { margin-top:0; }
@@ -18,18 +22,44 @@
   input, textarea, select { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1px solid #CBD3DF; border-radius:10px; background:#FBFBF8; color:var(--ink); }
   textarea { min-height:120px; resize:vertical; }
   input:focus, textarea:focus, select:focus { outline:2px solid var(--accent); border-color:transparent; }
-  button { margin-top:22px; width:100%; padding:14px; font:inherit; font-size:17px; font-weight:700; color:#FFF8F2; background:var(--accent); border:0; border-radius:12px; cursor:pointer; }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .note { margin-top:20px; font-size:14px; color:var(--soft); line-height:1.7; }
-  .err { color:#B23A2A; font-size:14px; margin-top:8px; min-height:1em; }
-  a { color:#2F6FB0; }
-  .mine { display:block; margin-top:14px; text-align:center; padding:13px; border:2px solid var(--accent); border-radius:12px; color:var(--accent); font-weight:700; text-decoration:none; font-size:16px; background:var(--card); }
+  .primary { margin-top:22px; width:100%; padding:14px; font:inherit; font-size:17px; font-weight:700; color:#FFF8F2; background:var(--accent); border:0; border-radius:12px; cursor:pointer; }
+  .primary:disabled { opacity:.5; cursor:not-allowed; }
+  .ghost { display:block; width:100%; margin-top:14px; text-align:center; padding:13px; border:2px solid var(--accent); border-radius:12px; color:var(--accent); font-weight:700; text-decoration:none; font-size:16px; background:var(--card); cursor:pointer; font-family:inherit; }
+  .note { margin-top:18px; font-size:14px; color:var(--soft); line-height:1.7; }
+  .msg { font-size:14px; margin-top:10px; min-height:1em; line-height:1.6; }
+  .msg.err { color:#B23A2A; }
+  .msg.ok { color:#2A7A4B; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+  .item > button { width:100%; text-align:left; background:none; border:0; padding:14px 16px; font:inherit; color:var(--ink); cursor:pointer; display:block; }
+  .item .t { font-weight:700; font-size:16px; line-height:1.4; }
+  .item .meta { margin-top:6px; font-size:13px; color:var(--soft); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; background:#EEF1F5; color:var(--ink); }
+  .chip.待处理 { background:#DCEBF9; } .chip.处理中 { background:#FFF0B3; } .chip.需你决定 { background:#FBDCD3; color:#8A2A12; }
+  .chip.完成 { background:#D6F0DE; color:#1E5C36; } .chip.留言 { background:#E3ECF8; } .chip.批准 { background:#E7DDF7; }
+  .thread { border-top:1px solid var(--line); padding:12px 16px 16px; display:none; }
+  .item.open .thread { display:block; }
+  .c { margin-top:12px; }
+  .c:first-child { margin-top:0; }
+  .who { font-size:13px; font-weight:700; color:var(--blue); margin-bottom:4px; }
+  .who.bot { color:var(--accent); }
+  .body { white-space:pre-wrap; word-break:break-word; font-size:15px; line-height:1.6; background:#FBFBF8; border-radius:8px; padding:10px 12px; }
+  .gh { display:inline-block; margin-top:12px; font-size:14px; color:var(--blue); }
+  .empty { color:var(--soft); font-size:15px; }
+  .hidden { display:none !important; }
 </style>
 </head>
 <body>
 <main>
   <h1>给 HeadOffice 投一张单</h1>
-  <p class="sub">写下要做的事或想问的问题。提交后会跳到 GitHub，内容已填好，确认后点“Create”就投进看板。每小时会有人（AI 巡检）处理。</p>
+  <p class="sub">写下要做的事或想问的问题。AI 巡检在悉尼时间 8:00–23:00 每小时看一次，每张单都会回复。</p>
+
+  <div id="who" class="bar hidden"><span>已登录：<b id="me"></b></span><button class="linkbtn" id="logout" type="button">退出</button></div>
+  <div id="loginBox" class="hidden">
+    <a class="ghost" id="loginBtn" href="#">用 GitHub 登录</a>
+    <p class="note">登录后可以直接在这里投单，并看到你投过的单和每张的回复。只有看板成员能用。</p>
+  </div>
+  <p class="msg err" id="gate" role="alert"></p>
+
   <form id="f" novalidate>
     <label for="title">标题 <span class="hint">一句话说清是什么</span></label>
     <input id="title" maxlength="120" required autocomplete="off">
@@ -43,34 +73,236 @@
     </select>
     <label for="context">背景、链接、期望的结果 <span class="hint">可不填</span></label>
     <textarea id="context" style="min-height:80px"></textarea>
-    <p class="err" id="err" role="alert"></p>
-    <button type="submit">去 GitHub 提交</button>
+    <p class="msg" id="formMsg" role="status"></p>
+    <button class="primary" id="submit" type="submit">去 GitHub 提交</button>
   </form>
-  <a class="mine" href="https://github.com/CarlosDJY/headoffice-board/issues?q=is%3Aissue%20author%3A%40me%20sort%3Aupdated-desc">查看我投过的单和回复 →</a>
-  <p class="note">只有看板成员（受邀的 GitHub 账号）能投单。如果跳过去显示“404 / 找不到页面”，说明你还没登录 GitHub，或不在成员名单里。<br>
-  内容太长跳转不了时，请缩短后再试。</p>
+
+  <section id="mineBox" class="hidden">
+    <h2>我投过的单</h2>
+    <div id="list"><p class="empty">加载中……</p></div>
+  </section>
+
+  <a class="ghost" id="mineLink" href="https://github.com/CarlosDJY/headoffice-board/issues?q=is%3Aissue%20author%3A%40me%20sort%3Aupdated-desc">在 GitHub 查看我投过的单和回复 →</a>
+  <p class="note" id="footNote">不登录也能投：点提交会跳到 GitHub，内容已填好，确认后点“Create”。如果显示“404 / 找不到页面”，说明你还没登录 GitHub，或不在看板成员名单里。</p>
 </main>
 <script>
+(() => {
   const REPO = "CarlosDJY/headoffice-board";
-  const form = document.getElementById("f");
-  const err = document.getElementById("err");
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const title = document.getElementById("title").value.trim();
-    const what = document.getElementById("what").value.trim();
-    if (!title || !what) { err.textContent = "标题和“要做什么”都要填。"; return; }
-    const p = new URLSearchParams({
-      template: "task.yml",
-      title: title,
-      what: what,
-      urgency: document.getElementById("urgency").value,
-      context: document.getElementById("context").value.trim()
+  const API = "https://api.github.com";
+  // 登录小服务的地址（Cloudflare Worker）。留空时页面只用“跳到 GitHub 提交”的方式。
+  const AUTH = "";
+  const BOT = "🤖 HeadOffice 巡检";
+  const KEY = "hq_board_auth";
+
+  const $ = (id) => document.getElementById(id);
+  const form = $("f"), formMsg = $("formMsg"), gate = $("gate");
+
+  // 登录服务跳回来时，凭证在网址 # 后面：存进本浏览器，再把它从地址栏抹掉。
+  if (location.hash.length > 1) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get("token")) {
+      localStorage.setItem(KEY, JSON.stringify({ token: h.get("token"), exp: Number(h.get("exp")) || 0 }));
+    }
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  function getAuth() {
+    try {
+      const a = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (a && a.token && (!a.exp || a.exp > Date.now() + 60000)) return a;
+    } catch (e) {}
+    localStorage.removeItem(KEY);
+    return null;
+  }
+
+  async function gh(path, opts = {}) {
+    const a = getAuth();
+    const r = await fetch(API + path, {
+      ...opts,
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: "Bearer " + a.token,
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(opts.body ? { "Content-Type": "application/json" } : {}),
+      },
     });
+    if (r.status === 401) { localStorage.removeItem(KEY); throw new Error("登录已过期，请重新登录。"); }
+    return r;
+  }
+
+  function el(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  function fmtTime(s) {
+    const d = new Date(s);
+    return d.toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function pretty(b) {
+    return (b || "").replace(/^### (.+)$/gm, "【$1】").replace(/【(.+)】\n\n/g, "【$1】\n").replace(/_No response_/g, "（未填）").trim();
+  }
+
+  function chipsFor(issue) {
+    const names = issue.labels.map((l) => l.name);
+    if (issue.state === "closed" && !names.includes("完成")) names.push("已关闭");
+    if (!names.length) names.push("待处理");
+    return names;
+  }
+
+  async function loadThread(issue, box) {
+    box.replaceChildren(el("p", "empty", "加载回复……"));
+    try {
+      const r = await gh(`/repos/${REPO}/issues/${issue.number}/comments?per_page=100`);
+      if (!r.ok) throw new Error("读取回复失败（" + r.status + "）");
+      const cs = await r.json();
+      box.replaceChildren();
+      const first = el("div", "c");
+      first.append(el("div", "who", "你写的"), el("div", "body", pretty(issue.body) || "（没有正文）"));
+      box.append(first);
+      if (!cs.length) box.append(el("p", "empty", "还没有回复。巡检每小时一次，请稍后再看。"));
+      for (const c of cs) {
+        const isBot = (c.body || "").startsWith(BOT);
+        const row = el("div", "c");
+        row.append(
+          el("div", "who" + (isBot ? " bot" : ""), (isBot ? "HeadOffice" : c.user.login) + " · " + fmtTime(c.created_at)),
+          el("div", "body", isBot ? c.body.slice(BOT.length).replace(/^[：:\s]+/, "") : c.body)
+        );
+        box.append(row);
+      }
+      const link = el("a", "gh", "在 GitHub 打开这张单 →");
+      link.href = issue.html_url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      box.append(link);
+    } catch (e) {
+      box.replaceChildren(el("p", "msg err", e.message));
+    }
+  }
+
+  async function loadMine(login) {
+    const list = $("list");
+    try {
+      const r = await gh(`/repos/${REPO}/issues?state=all&creator=${encodeURIComponent(login)}&sort=updated&per_page=50`);
+      if (!r.ok) throw new Error("读取失败（" + r.status + "）");
+      const issues = (await r.json()).filter((i) => !i.pull_request);
+      list.replaceChildren();
+      if (!issues.length) { list.append(el("p", "empty", "还没有投过单。")); return; }
+      for (const is of issues) {
+        const item = el("div", "item");
+        const btn = el("button");
+        btn.type = "button";
+        const meta = el("div", "meta");
+        for (const n of chipsFor(is)) meta.append(el("span", "chip " + n, n));
+        meta.append(el("span", "", "#" + is.number + " · 更新于 " + fmtTime(is.updated_at) + " · " + is.comments + " 条回复"));
+        btn.append(el("div", "t", is.title), meta);
+        const thread = el("div", "thread");
+        let loaded = false;
+        btn.addEventListener("click", () => {
+          item.classList.toggle("open");
+          if (!loaded) { loaded = true; loadThread(is, thread); }
+        });
+        item.append(btn, thread);
+        list.append(item);
+      }
+    } catch (e) {
+      list.replaceChildren(el("p", "msg err", e.message));
+    }
+  }
+
+  function issueBody(what, urgency, context) {
+    return "### 要做什么 / 想问什么\n\n" + what +
+      "\n\n### 急不急\n\n" + urgency +
+      "\n\n### 背景、链接、期望的结果（可不填）\n\n" + (context || "_No response_");
+  }
+
+  let mode = "redirect";
+  let myLogin = "";
+
+  async function init() {
+    if (!AUTH) return; // 登录服务还没接上：只用跳转方式
+    const a = getAuth();
+    if (!a) {
+      $("loginBtn").href = AUTH.replace(/\/$/, "") + "/login";
+      $("loginBox").classList.remove("hidden");
+      return;
+    }
+    try {
+      const u = await gh("/user");
+      if (!u.ok) throw new Error("读取账号失败（" + u.status + "）");
+      myLogin = (await u.json()).login;
+      $("me").textContent = myLogin;
+      $("who").classList.remove("hidden");
+      const rr = await gh(`/repos/${REPO}`);
+      if (rr.status === 404 || rr.status === 403) {
+        gate.textContent = "账号 " + myLogin + " 不在看板成员名单里，不能投单。需要的话请联系看板主人邀请你。";
+        form.classList.add("hidden");
+        return;
+      }
+      if (!rr.ok) throw new Error("检查成员身份失败（" + rr.status + "）");
+      mode = "api";
+      $("submit").textContent = "提交";
+      $("mineLink").classList.add("hidden");
+      $("footNote").classList.add("hidden");
+      $("mineBox").classList.remove("hidden");
+      loadMine(myLogin);
+    } catch (e) {
+      gate.textContent = e.message;
+      if (!getAuth()) {
+        $("who").classList.add("hidden");
+        $("loginBtn").href = AUTH.replace(/\/$/, "") + "/login";
+        $("loginBox").classList.remove("hidden");
+      }
+    }
+  }
+
+  $("logout").addEventListener("click", () => { localStorage.removeItem(KEY); location.reload(); });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = $("title").value.trim();
+    const what = $("what").value.trim();
+    const urgency = $("urgency").value;
+    const context = $("context").value.trim();
+    formMsg.className = "msg";
+    if (!title || !what) { formMsg.className = "msg err"; formMsg.textContent = "标题和“要做什么”都要填。"; return; }
+
+    if (mode === "api") {
+      const btn = $("submit");
+      btn.disabled = true;
+      formMsg.textContent = "提交中……";
+      try {
+        const r = await gh(`/repos/${REPO}/issues`, {
+          method: "POST",
+          body: JSON.stringify({ title, body: issueBody(what, urgency, context), labels: ["待处理"] }),
+        });
+        if (!r.ok) throw new Error("提交失败（" + r.status + "）");
+        const is = await r.json();
+        form.reset();
+        formMsg.className = "msg ok";
+        formMsg.textContent = "已提交 #" + is.number + "。下一次巡检（每小时 08 分）会回复，回复会显示在下面。";
+        loadMine(myLogin);
+      } catch (err) {
+        formMsg.className = "msg err";
+        formMsg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    const p = new URLSearchParams({ template: "task.yml", title, what, urgency, context });
     const url = "https://github.com/" + REPO + "/issues/new?" + p.toString();
-    if (url.length > 7500) { err.textContent = "内容太长，请缩短后再提交。"; return; }
-    err.textContent = "";
-    window.location.href = url;
+    if (url.length > 7500) { formMsg.className = "msg err"; formMsg.textContent = "内容太长，请缩短后再提交。"; return; }
+    formMsg.textContent = "";
+    location.href = url;
   });
+
+  init();
+})();
 </script>
 </body>
 </html>
