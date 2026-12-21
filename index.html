@@ -104,6 +104,12 @@
     .side { display:flex; gap:12px; }
     .ghost { width:auto; padding:12px 22px; display:inline-block; }
   }
+  @media (min-width: 1280px) {
+    main.wrap.logged { max-width:1240px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:32px; align-content:start; }
+    main.logged > * { grid-column:1; }
+    main.logged > #mineBox { grid-column:2; grid-row:1 / span 8; }
+    main.logged h2 { margin-top:0; }
+  }
 </style>
 </head>
 <body>
@@ -354,6 +360,7 @@
       $("mineLinkBox").classList.add("hidden");
       $("footNote").classList.add("hidden");
       $("mineBox").classList.remove("hidden");
+      document.querySelector("main").classList.add("logged");
       loadMine(myLogin);
     } catch (e) {
       gate.textContent = e.message;
