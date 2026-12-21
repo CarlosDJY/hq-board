@@ -2,89 +2,149 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2433">
 <title>HeadOffice 投单</title>
 <style>
-  :root { --ink:#1B2433; --soft:#4A5568; --bg:#F7F6F2; --card:#FFFFFF; --line:#E2DED3; --accent:#C4561F; --blue:#2F6FB0; }
-  * { box-sizing:border-box; }
+  :root {
+    --ink:#1B2433; --soft:#5A6577; --faint:#8A93A3; --bg:#F4F2EC; --card:#FFFFFF; --field:#FAF9F6;
+    --line:#E4E0D6; --edge:#D3D9E2; --accent:#C4561F; --accent-ink:#FFF8F2; --accent-soft:#FBEDE4;
+    --blue:#2F6FB0; --ok:#2A7A4B; --err:#B23A2A; --head:#1B2433; --head-ink:#F3F1EA; --head-soft:#AEB9CA;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink:#ECE9E1; --soft:#AEB6C3; --faint:#7F8898; --bg:#12171F; --card:#1B222D; --field:#151B24;
+      --line:#2A3340; --edge:#36404F; --accent:#E07A43; --accent-ink:#1A0F08; --accent-soft:#3A2418;
+      --blue:#7FB0E6; --ok:#6CC08F; --err:#F08A78; --head:#0D1117; --head-ink:#ECE9E1; --head-soft:#8F9BAD;
+    }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif; }
-  main { max-width:640px; margin:0 auto; padding:28px 20px 48px; }
-  h1 { font-size:26px; margin:0 0 6px; }
-  h2 { font-size:20px; margin:32px 0 12px; }
-  .sub { color:var(--soft); margin:0 0 20px; font-size:15px; line-height:1.6; }
-  .bar { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:18px; font-size:15px; }
-  .bar b { font-weight:700; }
-  .linkbtn { background:none; border:0; color:var(--blue); font:inherit; font-size:15px; cursor:pointer; padding:0; width:auto; margin:0; }
-  form { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
-  label { display:block; font-weight:600; margin:16px 0 6px; font-size:15px; }
-  label:first-child { margin-top:0; }
-  .hint { font-weight:400; color:var(--soft); font-size:13px; }
-  input, textarea, select { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1px solid #CBD3DF; border-radius:10px; background:#FBFBF8; color:var(--ink); }
-  textarea { min-height:120px; resize:vertical; }
-  input:focus, textarea:focus, select:focus { outline:2px solid var(--accent); border-color:transparent; }
-  .primary { margin-top:22px; width:100%; padding:14px; font:inherit; font-size:17px; font-weight:700; color:#FFF8F2; background:var(--accent); border:0; border-radius:12px; cursor:pointer; }
-  .primary:disabled { opacity:.5; cursor:not-allowed; }
-  .ghost { display:block; width:100%; margin-top:14px; text-align:center; padding:13px; border:2px solid var(--accent); border-radius:12px; color:var(--accent); font-weight:700; text-decoration:none; font-size:16px; background:var(--card); cursor:pointer; font-family:inherit; }
-  .note { margin-top:18px; font-size:14px; color:var(--soft); line-height:1.7; }
-  .msg { font-size:14px; margin-top:10px; min-height:1em; line-height:1.6; }
-  .msg.err { color:#B23A2A; }
-  .msg.ok { color:#2A7A4B; }
-  .item { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+  header { background:var(--head); color:var(--head-ink); padding:28px 20px 64px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; font-size:13px; letter-spacing:2px; color:var(--head-soft); font-weight:700; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px rgba(224,122,67,.25); }
+  h1 { font-size:26px; margin:14px 0 8px; line-height:1.3; }
+  .sub { color:var(--head-soft); margin:0; font-size:15px; line-height:1.6; }
+  .steps { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
+  .step { font-size:13px; color:var(--head-ink); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); padding:6px 10px; border-radius:999px; }
+  .step b { color:#F0A070; margin-right:4px; }
+  main { padding:0 16px 120px; margin-top:-44px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 20px; box-shadow:0 6px 24px rgba(20,28,40,.08); }
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:14px; color:var(--soft); }
+  .bar b { color:var(--ink); }
+  .linkbtn { background:none; border:0; color:var(--blue); font:inherit; font-size:14px; cursor:pointer; padding:4px 0; }
+  .field { margin-top:20px; }
+  .field:first-of-type { margin-top:0; }
+  .lab { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-weight:700; font-size:15px; margin-bottom:8px; }
+  .hint { font-weight:400; color:var(--faint); font-size:13px; }
+  input[type=text], textarea { width:100%; font:inherit; font-size:16px; padding:12px 14px; border:1px solid var(--edge); border-radius:12px; background:var(--field); color:var(--ink); transition:border-color .15s, box-shadow .15s; }
+  textarea { min-height:116px; resize:none; line-height:1.6; overflow:hidden; }
+  input[type=text]:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  ::placeholder { color:var(--faint); }
+  .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg label { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 6px; border:1px solid var(--edge); border-radius:12px; background:var(--field); cursor:pointer; font-size:15px; font-weight:600; text-align:center; transition:all .15s; }
+  .seg label small { font-size:12px; font-weight:400; color:var(--faint); }
+  .seg input:checked + label { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .seg input:focus-visible + label { box-shadow:0 0 0 3px var(--accent-soft); }
+  details.more { margin-top:20px; }
+  details.more summary { cursor:pointer; font-weight:700; font-size:15px; list-style:none; color:var(--soft); }
+  details.more summary::-webkit-details-marker { display:none; }
+  details.more summary::before { content:"＋ "; color:var(--accent); }
+  details.more[open] summary::before { content:"－ "; }
+  details.more textarea { margin-top:10px; min-height:84px; }
+  .msg { font-size:14px; margin:14px 0 0; min-height:1em; line-height:1.6; }
+  .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+  .draft { font-size:12px; color:var(--faint); margin-top:10px; }
+  .msg:empty, .draft:empty { display:none; }
+  .submitbar { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(to top, var(--bg) 70%, transparent); }
+  .submitbar .wrap { display:flex; gap:10px; }
+  .primary { flex:1; padding:15px; font:inherit; font-size:17px; font-weight:800; color:var(--accent-ink); background:var(--accent); border:0; border-radius:14px; cursor:pointer; box-shadow:0 6px 18px rgba(196,86,31,.3); }
+  .primary:disabled { opacity:.45; box-shadow:none; cursor:not-allowed; }
+  .ghost { display:block; width:100%; text-align:center; padding:13px; border:1.5px solid var(--accent); border-radius:14px; color:var(--accent); font-weight:700; text-decoration:none; font-size:16px; background:var(--card); cursor:pointer; font-family:inherit; }
+  .side { margin-top:16px; }
+  .note { margin:14px 4px 0; font-size:13px; color:var(--soft); line-height:1.7; }
+  .next { display:flex; align-items:center; gap:8px; margin:16px 4px 0; font-size:13px; color:var(--soft); }
+  .pulse { width:8px; height:8px; border-radius:50%; background:var(--ok); flex:none; }
+  h2 { font-size:19px; margin:30px 4px 12px; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; overflow:hidden; }
   .item > button { width:100%; text-align:left; background:none; border:0; padding:14px 16px; font:inherit; color:var(--ink); cursor:pointer; display:block; }
   .item .t { font-weight:700; font-size:16px; line-height:1.4; }
   .item .meta { margin-top:6px; font-size:13px; color:var(--soft); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  .chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; background:#EEF1F5; color:var(--ink); }
+  .chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; background:#EEF1F5; color:#1B2433; }
   .chip.待处理 { background:#DCEBF9; } .chip.处理中 { background:#FFF0B3; } .chip.需你决定 { background:#FBDCD3; color:#8A2A12; }
   .chip.完成 { background:#D6F0DE; color:#1E5C36; } .chip.留言 { background:#E3ECF8; } .chip.批准 { background:#E7DDF7; }
   .thread { border-top:1px solid var(--line); padding:12px 16px 16px; display:none; }
   .item.open .thread { display:block; }
-  .c { margin-top:12px; }
-  .c:first-child { margin-top:0; }
+  .c { margin-top:12px; } .c:first-child { margin-top:0; }
   .who { font-size:13px; font-weight:700; color:var(--blue); margin-bottom:4px; }
   .who.bot { color:var(--accent); }
-  .body { white-space:pre-wrap; word-break:break-word; font-size:15px; line-height:1.6; background:#FBFBF8; border-radius:8px; padding:10px 12px; }
+  .body { white-space:pre-wrap; word-break:break-word; font-size:15px; line-height:1.6; background:var(--field); border-radius:10px; padding:10px 12px; }
   .gh { display:inline-block; margin-top:12px; font-size:14px; color:var(--blue); }
   .empty { color:var(--soft); font-size:15px; }
   .hidden { display:none !important; }
 </style>
 </head>
 <body>
-<main>
-  <h1>给 HeadOffice 投一张单</h1>
-  <p class="sub">写下要做的事或想问的问题。AI 巡检在悉尼时间 8:00–23:00 每小时看一次，每张单都会回复。</p>
-
-  <div id="who" class="bar hidden"><span>已登录：<b id="me"></b></span><button class="linkbtn" id="logout" type="button">退出</button></div>
-  <div id="loginBox" class="hidden">
-    <a class="ghost" id="loginBtn" href="#">用 GitHub 登录</a>
-    <p class="note">登录后可以直接在这里投单，并看到你投过的单和每张的回复。只有看板成员能用。</p>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>HEADOFFICE · 投单</div>
+    <h1>有什么要我做的？</h1>
+    <p class="sub">写下要做的事或想问的问题，AI 巡检会接单并在单子下回复。</p>
+    <div class="steps"><span class="step"><b>1</b>填写</span><span class="step" id="step2"><b>2</b>GitHub 确认提交</span><span class="step"><b>3</b>整点后收到回复</span></div>
   </div>
-  <p class="msg err" id="gate" role="alert"></p>
+</header>
 
-  <form id="f" novalidate>
-    <label for="title">标题 <span class="hint">一句话说清是什么</span></label>
-    <input id="title" maxlength="120" required autocomplete="off">
-    <label for="what">要做什么 / 想问什么</label>
-    <textarea id="what" required placeholder="一张单子只写一件事。不要写密码、密钥。"></textarea>
-    <label for="urgency">急不急</label>
-    <select id="urgency">
-      <option>不急，有空做</option>
-      <option>今天内</option>
-      <option>尽快</option>
-    </select>
-    <label for="context">背景、链接、期望的结果 <span class="hint">可不填</span></label>
-    <textarea id="context" style="min-height:80px"></textarea>
-    <p class="msg" id="formMsg" role="status"></p>
-    <button class="primary" id="submit" type="submit">去 GitHub 提交</button>
-  </form>
+<main class="wrap">
+  <div class="card">
+    <div id="who" class="bar hidden"><span>已登录：<b id="me"></b></span><button class="linkbtn" id="logout" type="button">退出</button></div>
+    <p class="msg err" id="gate" role="alert" style="margin-top:0"></p>
+
+    <form id="f" novalidate>
+      <div class="field">
+        <div class="lab"><label for="title">标题</label><span class="hint" id="titleCount">0 / 80</span></div>
+        <input type="text" id="title" maxlength="80" required autocomplete="off" enterkeyhint="next" placeholder="例如：帮我查下周三的课表">
+      </div>
+      <div class="field">
+        <div class="lab"><label for="what">具体内容</label><span class="hint">一张单子只写一件事</span></div>
+        <textarea id="what" required placeholder="要做什么、想问什么。不要写密码、密钥。"></textarea>
+      </div>
+      <div class="field">
+        <div class="lab"><span>急不急</span></div>
+        <div class="seg" role="radiogroup" aria-label="急不急">
+          <input type="radio" name="urgency" id="u1" value="不急，有空做" checked><label for="u1">不急<small>有空做</small></label>
+          <input type="radio" name="urgency" id="u2" value="今天内"><label for="u2">今天内<small>今晚前</small></label>
+          <input type="radio" name="urgency" id="u3" value="尽快"><label for="u3">尽快<small>下次巡检</small></label>
+        </div>
+      </div>
+      <details class="more" id="moreBox">
+        <summary>补充背景、链接、期望结果（可不填）</summary>
+        <textarea id="context" placeholder="比如相关链接、截止时间、希望得到什么样的结果"></textarea>
+      </details>
+      <p class="msg" id="formMsg" role="status"></p>
+      <p class="draft" id="draftNote"></p>
+    </form>
+  </div>
+
+  <div id="loginBox" class="side hidden">
+    <a class="ghost" id="loginBtn" href="#">用 GitHub 登录，直接投单并查看回复</a>
+  </div>
 
   <section id="mineBox" class="hidden">
     <h2>我投过的单</h2>
     <div id="list"><p class="empty">加载中……</p></div>
   </section>
 
-  <a class="ghost" id="mineLink" href="https://github.com/CarlosDJY/headoffice-board/issues?q=is%3Aissue%20author%3A%40me%20sort%3Aupdated-desc">在 GitHub 查看我投过的单和回复 →</a>
-  <p class="note" id="footNote">不登录也能投：点提交会跳到 GitHub，内容已填好，确认后点“Create”。如果显示“404 / 找不到页面”，说明你还没登录 GitHub，或不在看板成员名单里。</p>
+  <div class="side" id="mineLinkBox">
+    <a class="ghost" id="mineLink" href="https://github.com/CarlosDJY/headoffice-board/issues?q=is%3Aissue%20author%3A%40me%20sort%3Aupdated-desc">查看我投过的单和回复</a>
+  </div>
+  <p class="next"><span class="pulse"></span><span id="nextRun">巡检时间：悉尼 8:08–23:08，每小时一次</span></p>
+  <p class="note" id="footNote">只有看板成员能投单。点提交会跳到 GitHub，内容已填好，确认后点“Create”。如果显示“404 / 找不到页面”，说明你还没登录 GitHub，或不在成员名单里。</p>
 </main>
+
+<div class="submitbar"><div class="wrap"><button class="primary" id="submit" type="submit" form="f">去 GitHub 提交</button></div></div>
+
 <script>
 (() => {
   const REPO = "CarlosDJY/headoffice-board";
@@ -93,19 +153,66 @@
   const AUTH = "";
   const BOT = "🤖 HeadOffice 巡检";
   const KEY = "hq_board_auth";
+  const DRAFT = "hq_board_draft";
 
   const $ = (id) => document.getElementById(id);
   const form = $("f"), formMsg = $("formMsg"), gate = $("gate");
+  const fields = ["title", "what", "context"];
 
-  // 登录服务跳回来时，凭证在网址 # 后面：存进本浏览器，再把它从地址栏抹掉。
-  if (location.hash.length > 1) {
-    const h = new URLSearchParams(location.hash.slice(1));
-    if (h.get("token")) {
-      localStorage.setItem(KEY, JSON.stringify({ token: h.get("token"), exp: Number(h.get("exp")) || 0 }));
+  // ---- 草稿：跳去 GitHub 再回来也不丢 ----
+  function urgencyVal() { return (form.querySelector('input[name="urgency"]:checked') || {}).value || "不急，有空做"; }
+  function saveDraft() {
+    const d = { urgency: urgencyVal() };
+    for (const f of fields) d[f] = $(f).value;
+    if (fields.some((f) => d[f].trim())) {
+      localStorage.setItem(DRAFT, JSON.stringify(d));
+      $("draftNote").textContent = "草稿已自动保存在本机";
+    } else {
+      localStorage.removeItem(DRAFT);
+      $("draftNote").textContent = "";
     }
-    history.replaceState(null, "", location.pathname + location.search);
+  }
+  function loadDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT) || "null");
+      if (!d) return;
+      for (const f of fields) if (typeof d[f] === "string") $(f).value = d[f];
+      for (const r of form.querySelectorAll('input[name="urgency"]')) r.checked = (r.value === d.urgency);
+      if (!form.querySelector('input[name="urgency"]:checked')) $("u1").checked = true;
+      if (d.context && d.context.trim()) $("moreBox").open = true;
+      $("draftNote").textContent = "已恢复上次没提交的草稿";
+    } catch (e) {}
+  }
+  function clearDraft() { localStorage.removeItem(DRAFT); $("draftNote").textContent = ""; }
+
+  // ---- 输入体验 ----
+  function grow(t) { t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight + 2, parseInt(getComputedStyle(t).minHeight) || 0) + "px"; }
+  function refresh() {
+    $("titleCount").textContent = $("title").value.length + " / 80";
+    $("submit").disabled = !($("title").value.trim() && $("what").value.trim());
+  }
+  for (const f of fields) $(f).addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") grow(e.target); refresh(); saveDraft(); });
+  form.addEventListener("change", saveDraft);
+  $("moreBox").addEventListener("toggle", () => grow($("context")));
+
+  // ---- 下次巡检时间（悉尼时间每小时 08 分，8:08–23:08）----
+  function nextRun() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Australia/Sydney", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+      const h = +parts.find((p) => p.type === "hour").value, m = +parts.find((p) => p.type === "minute").value;
+      let nh = m < 8 ? h : h + 1;
+      if (nh < 8) nh = 8;
+      const tomorrow = nh > 23;
+      $("nextRun").textContent = "下次巡检：悉尼时间" + (tomorrow ? "明天 8:08" : " " + nh + ":08") + "（每天 8:08–23:08 每小时一次）";
+    } catch (e) {}
   }
 
+  // ---- 登录凭证 ----
+  if (location.hash.length > 1) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get("token")) localStorage.setItem(KEY, JSON.stringify({ token: h.get("token"), exp: Number(h.get("exp")) || 0 }));
+    history.replaceState(null, "", location.pathname + location.search);
+  }
   function getAuth() {
     try {
       const a = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -114,9 +221,9 @@
     localStorage.removeItem(KEY);
     return null;
   }
-
   async function gh(path, opts = {}) {
     const a = getAuth();
+    if (!a) throw new Error("登录已过期，请重新登录。");
     const r = await fetch(API + path, {
       ...opts,
       headers: {
@@ -130,22 +237,11 @@
     return r;
   }
 
-  function el(tag, cls, txt) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (txt != null) e.textContent = txt;
-    return e;
-  }
-
-  function fmtTime(s) {
-    const d = new Date(s);
-    return d.toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
-  }
-
+  function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function fmtTime(s) { return new Date(s).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
   function pretty(b) {
     return (b || "").replace(/^### (.+)$/gm, "【$1】").replace(/【(.+)】\n\n/g, "【$1】\n").replace(/_No response_/g, "（未填）").trim();
   }
-
   function chipsFor(issue) {
     const names = issue.labels.map((l) => l.name);
     if (issue.state === "closed" && !names.includes("完成")) names.push("已关闭");
@@ -174,13 +270,9 @@
         box.append(row);
       }
       const link = el("a", "gh", "在 GitHub 打开这张单 →");
-      link.href = issue.html_url;
-      link.target = "_blank";
-      link.rel = "noopener";
+      link.href = issue.html_url; link.target = "_blank"; link.rel = "noopener";
       box.append(link);
-    } catch (e) {
-      box.replaceChildren(el("p", "msg err", e.message));
-    }
+    } catch (e) { box.replaceChildren(el("p", "msg err", e.message)); }
   }
 
   async function loadMine(login) {
@@ -193,43 +285,30 @@
       if (!issues.length) { list.append(el("p", "empty", "还没有投过单。")); return; }
       for (const is of issues) {
         const item = el("div", "item");
-        const btn = el("button");
-        btn.type = "button";
+        const btn = el("button"); btn.type = "button";
         const meta = el("div", "meta");
         for (const n of chipsFor(is)) meta.append(el("span", "chip " + n, n));
-        meta.append(el("span", "", "#" + is.number + " · 更新于 " + fmtTime(is.updated_at) + " · " + is.comments + " 条回复"));
+        meta.append(el("span", "", "#" + is.number + " · " + fmtTime(is.updated_at) + " · " + is.comments + " 条回复"));
         btn.append(el("div", "t", is.title), meta);
         const thread = el("div", "thread");
         let loaded = false;
-        btn.addEventListener("click", () => {
-          item.classList.toggle("open");
-          if (!loaded) { loaded = true; loadThread(is, thread); }
-        });
+        btn.addEventListener("click", () => { item.classList.toggle("open"); if (!loaded) { loaded = true; loadThread(is, thread); } });
         item.append(btn, thread);
         list.append(item);
       }
-    } catch (e) {
-      list.replaceChildren(el("p", "msg err", e.message));
-    }
+    } catch (e) { list.replaceChildren(el("p", "msg err", e.message)); }
   }
 
   function issueBody(what, urgency, context) {
-    return "### 要做什么 / 想问什么\n\n" + what +
-      "\n\n### 急不急\n\n" + urgency +
-      "\n\n### 背景、链接、期望的结果（可不填）\n\n" + (context || "_No response_");
+    return "### 要做什么 / 想问什么\n\n" + what + "\n\n### 急不急\n\n" + urgency + "\n\n### 背景、链接、期望的结果（可不填）\n\n" + (context || "_No response_");
   }
 
-  let mode = "redirect";
-  let myLogin = "";
+  let mode = "redirect", myLogin = "";
 
   async function init() {
-    if (!AUTH) return; // 登录服务还没接上：只用跳转方式
-    const a = getAuth();
-    if (!a) {
-      $("loginBtn").href = AUTH.replace(/\/$/, "") + "/login";
-      $("loginBox").classList.remove("hidden");
-      return;
-    }
+    if (!AUTH) return;
+    const showLogin = () => { $("loginBtn").href = AUTH.replace(/\/$/, "") + "/login"; $("loginBox").classList.remove("hidden"); };
+    if (!getAuth()) { showLogin(); return; }
     try {
       const u = await gh("/user");
       if (!u.ok) throw new Error("读取账号失败（" + u.status + "）");
@@ -239,23 +318,20 @@
       const rr = await gh(`/repos/${REPO}`);
       if (rr.status === 404 || rr.status === 403) {
         gate.textContent = "账号 " + myLogin + " 不在看板成员名单里，不能投单。需要的话请联系看板主人邀请你。";
-        form.classList.add("hidden");
+        form.classList.add("hidden"); $("submit").classList.add("hidden");
         return;
       }
       if (!rr.ok) throw new Error("检查成员身份失败（" + rr.status + "）");
       mode = "api";
       $("submit").textContent = "提交";
-      $("mineLink").classList.add("hidden");
+      $("step2").replaceChildren(el("b", "", "2"), document.createTextNode("点提交"));
+      $("mineLinkBox").classList.add("hidden");
       $("footNote").classList.add("hidden");
       $("mineBox").classList.remove("hidden");
       loadMine(myLogin);
     } catch (e) {
       gate.textContent = e.message;
-      if (!getAuth()) {
-        $("who").classList.add("hidden");
-        $("loginBtn").href = AUTH.replace(/\/$/, "") + "/login";
-        $("loginBox").classList.remove("hidden");
-      }
+      if (!getAuth()) { $("who").classList.add("hidden"); showLogin(); }
     }
   }
 
@@ -263,34 +339,25 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const title = $("title").value.trim();
-    const what = $("what").value.trim();
-    const urgency = $("urgency").value;
-    const context = $("context").value.trim();
+    const title = $("title").value.trim(), what = $("what").value.trim(), context = $("context").value.trim(), urgency = urgencyVal();
     formMsg.className = "msg";
-    if (!title || !what) { formMsg.className = "msg err"; formMsg.textContent = "标题和“要做什么”都要填。"; return; }
+    if (!title || !what) { formMsg.className = "msg err"; formMsg.textContent = "标题和具体内容都要填。"; return; }
 
     if (mode === "api") {
       const btn = $("submit");
       btn.disabled = true;
       formMsg.textContent = "提交中……";
       try {
-        const r = await gh(`/repos/${REPO}/issues`, {
-          method: "POST",
-          body: JSON.stringify({ title, body: issueBody(what, urgency, context), labels: ["待处理"] }),
-        });
+        const r = await gh(`/repos/${REPO}/issues`, { method: "POST", body: JSON.stringify({ title, body: issueBody(what, urgency, context), labels: ["待处理"] }) });
         if (!r.ok) throw new Error("提交失败（" + r.status + "）");
         const is = await r.json();
-        form.reset();
+        form.reset(); clearDraft();
+        for (const t of form.querySelectorAll("textarea")) grow(t);
         formMsg.className = "msg ok";
-        formMsg.textContent = "已提交 #" + is.number + "。下一次巡检（每小时 08 分）会回复，回复会显示在下面。";
+        formMsg.textContent = "已提交 #" + is.number + "。下一次巡检会回复，回复显示在下面。";
         loadMine(myLogin);
-      } catch (err) {
-        formMsg.className = "msg err";
-        formMsg.textContent = err.message;
-      } finally {
-        btn.disabled = false;
-      }
+      } catch (err) { formMsg.className = "msg err"; formMsg.textContent = err.message; }
+      finally { refresh(); }
       return;
     }
 
@@ -301,6 +368,10 @@
     location.href = url;
   });
 
+  loadDraft();
+  for (const t of form.querySelectorAll("textarea")) grow(t);
+  refresh();
+  nextRun();
   init();
 })();
 </script>
