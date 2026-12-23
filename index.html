@@ -366,6 +366,10 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
         <div>
           <label class="lbl" for="proj">哪个项目</label>
           <select class="field" id="proj"><option value="">不确定，让 HeadOffice 判断</option></select>
+          <div id="projNewBox" class="hidden" style="margin-top:10px">
+            <input class="field" id="projNew" type="text" maxlength="30" placeholder="新项目的名字，比如：A 股研究" aria-label="新项目的名字" autocomplete="off">
+            <div class="hint" id="projNewHint"></div>
+          </div>
         </div>
         <div>
           <button class="btn" id="moreBtn" type="button" style="height:40px;font-size:14px">＋ 加链接或背景（可不填）</button>
@@ -506,8 +510,10 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
     const l = is.labels.find((x) => x.name.startsWith(PROJ));
     if (l) return l.name.slice(PROJ.length);
     const p = parseBody(is.body).project;
-    return p && !p.startsWith("不确定") ? p : "";
+    return p && !p.startsWith("不确定") ? matchProject(p) || p : "";
   }
+  const sameKey = (n) => n.replace(/\s+/g, "").toLowerCase();
+  function matchProject(n) { return projects.find((x) => sameKey(x) === sameKey(n)) || ""; }
   function projColor(name) { const i = projects.indexOf(name); return SW[(i < 0 ? projects.length : i) % SW.length]; }
   function stateOf(is) {
     const L = is.labels.map((l) => l.name);
@@ -847,8 +853,30 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
     } catch (e) {}
     const sel = $("proj"), keep = sel.value;
     sel.replaceChildren(el("option", "", "不确定，让 HeadOffice 判断")); sel.firstChild.value = "";
+    projects.sort((a, b) => (a === "其他") - (b === "其他"));
     for (const p of projects) { const o = el("option", "", p); o.value = p; sel.append(o); }
-    sel.value = projects.includes(keep) ? keep : "";
+    const o = el("option", "", "＋ 新项目，自己填名字"); o.value = NEWP; sel.append(o);
+    sel.value = keep === NEWP || projects.includes(keep) ? keep : "";
+    paintNewProj();
+  }
+  const NEWP = "__new__";
+  const cleanProj = (v) => v.replace(/^\s*项目\s*[：:]/, "").replace(/[,\s]+/g, " ").trim().slice(0, 30);
+  function pickedProj() {
+    const v = $("proj").value; if (v !== NEWP) return v;
+    const n = cleanProj($("projNew").value); return matchProject(n) || n;
+  }
+  function paintNewProj() {
+    const on = $("proj").value === NEWP; $("projNewBox").classList.toggle("hidden", !on);
+    const n = cleanProj($("projNew").value), m = n && matchProject(n);
+    $("projNewHint").textContent = m ? "已经有「" + m + "」了，会直接归到它下面" : "提交后就会出现在项目列表里，以后可以直接选";
+  }
+  async function ensureProject(name) { // 建不成也不拦投单：项目名写在正文里，巡检会补标签
+    if (projects.includes(name)) return true;
+    try {
+      const r = await gh(`/repos/${REPO}/labels`, { method: "POST", body: JSON.stringify({ name: PROJ + name, color: "64748b", description: "投单人新建的项目" }) });
+      if (r.ok) return true;
+      return r.status === 422 && /already_exists/.test(await r.text());
+    } catch (e) { return false; }
   }
 
   // ---------- views ----------
@@ -972,7 +1000,7 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
     $("submit").disabled = !t;
   }
   function saveDraft() {
-    const d = { kind: kindVal(), what: $("what").value, proj: $("proj").value, context: $("context").value };
+    const d = { kind: kindVal(), what: $("what").value, proj: $("proj").value, projNew: $("projNew").value, context: $("context").value };
     if (d.what.trim() || d.context.trim()) { localStorage.setItem(DRAFT, JSON.stringify(d)); $("draftNote").textContent = "草稿已自动保存"; }
     else { localStorage.removeItem(DRAFT); $("draftNote").textContent = ""; }
   }
@@ -983,11 +1011,14 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
       for (const r of form.querySelectorAll('input[name="kind"]')) r.checked = r.value === d.kind;
       if (!form.querySelector('input[name="kind"]:checked')) form.querySelector('input[name="kind"]').checked = true;
       if (d.context && d.context.trim()) { $("context").classList.remove("hidden"); $("moreBtn").classList.add("hidden"); }
-      form.dataset.proj = d.proj || "";
+      form.dataset.proj = d.proj || ""; $("projNew").value = d.projNew || "";
       $("draftNote").textContent = "已恢复上次没提交的草稿";
     } catch (e) {}
   }
   $("moreBtn").addEventListener("click", () => { $("moreBtn").classList.add("hidden"); $("context").classList.remove("hidden"); $("context").focus(); });
+  $("proj").addEventListener("change", () => { paintNewProj(); if ($("proj").value === NEWP) $("projNew").focus(); });
+  $("projNew").addEventListener("input", paintNewProj);
+  $("projNew").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) e.preventDefault(); });
   form.addEventListener("input", () => { refreshForm(); saveDraft(); });
   form.addEventListener("change", saveDraft);
   form.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("submit").disabled) form.requestSubmit(); });
@@ -1001,12 +1032,13 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
   }
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const what = $("what").value.trim(), title = titleOf(what), context = $("context").value.trim(), proj = $("proj").value, kind = kindVal();
+    const what = $("what").value.trim(), title = titleOf(what), context = $("context").value.trim(), proj = pickedProj(), kind = kindVal();
     const fm = $("formMsg"); fm.className = "msg"; fm.textContent = "";
     if (!title) return;
+    if ($("proj").value === NEWP && !proj) { fm.className = "msg err"; fm.textContent = "请填新项目的名字，或者改选别的项目"; $("projNew").focus(); return; }
     $("submit").disabled = true; fm.textContent = "提交中……";
     try {
-      const labels = ["待处理"]; if (proj) labels.push(PROJ + proj);
+      const labels = ["待处理"]; if (proj && await ensureProject(proj)) labels.push(PROJ + proj);
       let files = "";
       if (pending.compose.length) {
         const n = pending.compose.length;
@@ -1018,6 +1050,7 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
       const is = await r.json();
       form.reset(); $("context").classList.add("hidden"); $("moreBtn").classList.remove("hidden");
       localStorage.removeItem(DRAFT); $("draftNote").textContent = ""; fm.textContent = "";
+      await loadProjects();
       await loadList();
       openIssue(issues.find((i) => i.number === is.number) || is);
     } catch (err) { fm.className = "msg err"; fm.textContent = err.message; }
@@ -1046,7 +1079,8 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
       if (!rr.ok) throw new Error("检查成员身份失败（" + rr.status + "）");
       $("guest").classList.add("hidden"); app.classList.remove("hidden"); $("fab").classList.remove("hidden"); $("searchBox").classList.remove("hidden");
       loadDraft(); await loadProjects();
-      if (form.dataset.proj && projects.includes(form.dataset.proj)) $("proj").value = form.dataset.proj;
+      if (form.dataset.proj === NEWP || projects.includes(form.dataset.proj)) $("proj").value = form.dataset.proj;
+      paintNewProj();
       refreshForm(); setView("list");
       await loadList();
       const firstReply = issues.find((i) => stateOf(i).key === "reply");
