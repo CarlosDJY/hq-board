@@ -574,7 +574,7 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
       const li = line.match(/^\s*(?:[-*•]|(\d+)[.、])\s+(.*)$/);
       if (li) {
         const tag = li[1] ? "ol" : "ul";
-        if (!list || list.tagName.toLowerCase() !== tag) { list = el(tag); frag.append(list); para = null; }
+        if (!list || list.tagName.toLowerCase() !== tag) { list = el(tag); if (li[1]) list.start = +li[1]; frag.append(list); para = null; }
         const item = el("li"); inline(li[2], item); list.append(item); continue;
       }
       const h = line.match(/^#{1,4}\s+(.*)$/);
