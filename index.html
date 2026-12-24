@@ -994,10 +994,11 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
   const form = $("f");
   const kindVal = () => (form.querySelector('input[name="kind"]:checked') || {}).value || "问问题";
   function titleOf(text) { const first = text.trim().split("\n")[0].trim(); return first.length > 80 ? first.slice(0, 79) + "…" : first; }
+  let sending = false; // 提交过程中改表单也不能再点一次，否则会投出两张一样的单
   function refreshForm() {
     const t = titleOf($("what").value);
     $("titleHint").textContent = t ? "标题：" + (t.length > 30 ? t.slice(0, 30) + "…" : t) : "第一行会自动当标题";
-    $("submit").disabled = !t;
+    $("submit").disabled = !t || sending;
   }
   function saveDraft() {
     const d = { kind: kindVal(), what: $("what").value, proj: $("proj").value, projNew: $("projNew").value, context: $("context").value };
@@ -1034,9 +1035,9 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
     e.preventDefault();
     const what = $("what").value.trim(), title = titleOf(what), context = $("context").value.trim(), proj = pickedProj(), kind = kindVal();
     const fm = $("formMsg"); fm.className = "msg"; fm.textContent = "";
-    if (!title) return;
+    if (!title || sending) return;
     if ($("proj").value === NEWP && !proj) { fm.className = "msg err"; fm.textContent = "请填新项目的名字，或者改选别的项目"; $("projNew").focus(); return; }
-    $("submit").disabled = true; fm.textContent = "提交中……";
+    sending = true; $("submit").disabled = true; fm.textContent = "提交中……";
     try {
       const labels = ["待处理"]; if (proj && await ensureProject(proj)) labels.push(PROJ + proj);
       let files = "";
@@ -1054,7 +1055,7 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
       await loadList();
       openIssue(issues.find((i) => i.number === is.number) || is);
     } catch (err) { fm.className = "msg err"; fm.textContent = err.message; }
-    finally { refreshForm(); }
+    finally { sending = false; refreshForm(); }
   });
 
   // ---------- start ----------
