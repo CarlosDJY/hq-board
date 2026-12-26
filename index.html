@@ -973,21 +973,24 @@ dialog ul{margin:0 0 18px;padding-left:20px;line-height:1.8}
   async function sendReply(text, withFiles) {
     const files = withFiles ? pending.reply.slice() : [];
     if ((!text && !files.length) || !current) return;
-    const msg = $("replyMsg"); $("replyBtn").disabled = true; msg.className = "sp msg"; msg.textContent = "发送中……";
+    const target = current; // 发送途中可能切去看别的单，回复必须留在点发送时的这张单里
+    const here = () => current && current.number === target.number;
+    const msg = { set(cls, t) { if (here()) { $("replyMsg").className = "sp msg" + cls; $("replyMsg").textContent = t; } } };
+    $("replyBtn").disabled = true; msg.set("", "发送中……");
     try {
       if (files.length) {
-        const up = await uploadAll(files, (i) => { msg.textContent = "上传文件 " + (i + 1) + "/" + files.length + "……"; });
+        const up = await uploadAll(files, (i) => { msg.set("", "上传文件 " + (i + 1) + "/" + files.length + "……"); });
         text = (text ? text + "\n\n" : "") + "附件：\n" + fileLines(up);
-        pending.reply = []; paintFiles("reply"); msg.textContent = "发送中……";
+        if (here()) { pending.reply = []; paintFiles("reply"); } msg.set("", "发送中……");
       }
-      if (current.state === "closed") await gh(`/repos/${REPO}/issues/${current.number}`, { method: "PATCH", body: JSON.stringify({ state: "open" }) });
-      const r = await gh(`/repos/${REPO}/issues/${current.number}/comments`, { method: "POST", body: JSON.stringify({ body: text }) });
+      if (target.state === "closed") await gh(`/repos/${REPO}/issues/${target.number}`, { method: "PATCH", body: JSON.stringify({ state: "open" }) });
+      const r = await gh(`/repos/${REPO}/issues/${target.number}/comments`, { method: "POST", body: JSON.stringify({ body: text }) });
       if (!r.ok) throw new Error("发送失败（" + r.status + "）");
-      $("replyText").value = ""; grow($("replyText"));
-      msg.className = "sp msg ok"; msg.textContent = "已发送";
-      delete cache[current.number];
+      if (here()) { $("replyText").value = ""; grow($("replyText")); }
+      msg.set(" ok", "已发送");
+      delete cache[target.number];
       await loadList();
-    } catch (e) { msg.className = "sp msg err"; msg.textContent = e.message; $("replyBtn").disabled = !canReply(); }
+    } catch (e) { msg.set(" err", e.message); if (here()) $("replyBtn").disabled = !canReply(); }
   }
 
   // ---------- compose ----------
